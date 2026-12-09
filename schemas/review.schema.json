@@ -1,0 +1,510 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Plan Review",
+  "description": "Written only by scripts/gate.py (finalize, approve, abandon) to <repo>/.claude/reviews/<KEY>.review.json. Downstream phases must check status == approved and planHash == hash of the current plan.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "gate",
+    "policyVersion",
+    "generatedAt",
+    "ticket",
+    "repository",
+    "planSource",
+    "planHash",
+    "planRevision",
+    "round",
+    "status",
+    "verdict",
+    "verdictReasons",
+    "boardMode",
+    "mechanicalChecks",
+    "findings",
+    "dismissed",
+    "requiredChanges",
+    "suggestions",
+    "approval",
+    "abandoned",
+    "history",
+    "warnings"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "gate": {
+      "type": "object",
+      "required": [
+        "name",
+        "version"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      }
+    },
+    "policyVersion": {
+      "type": "string"
+    },
+    "generatedAt": {
+      "type": "string"
+    },
+    "ticket": {
+      "type": "object",
+      "required": [
+        "key",
+        "summary"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9]+-\\d+$"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "repository": {
+      "type": "object",
+      "required": [
+        "toplevel",
+        "resolvedVia",
+        "gitHead",
+        "dirty"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "toplevel": {
+          "type": "string"
+        },
+        "resolvedVia": {
+          "enum": [
+            "path",
+            "name",
+            "plan",
+            "search"
+          ]
+        },
+        "gitHead": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "dirty": {
+          "type": "boolean"
+        }
+      }
+    },
+    "planSource": {
+      "type": "string"
+    },
+    "planHash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "planRevision": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "round": {
+      "type": "integer"
+    },
+    "status": {
+      "enum": [
+        "pending",
+        "approved",
+        "abandoned"
+      ]
+    },
+    "verdict": {
+      "enum": [
+        "block",
+        "revise",
+        "accept-recommended",
+        null
+      ]
+    },
+    "verdictReasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "boardMode": {
+      "enum": [
+        "parallel",
+        "sequential",
+        null
+      ]
+    },
+    "mechanicalChecks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "code",
+          "severity",
+          "target",
+          "message"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "error",
+              "warning"
+            ]
+          },
+          "target": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "lens",
+          "dimension",
+          "severity",
+          "target",
+          "claim",
+          "evidence",
+          "recommendation",
+          "ruling",
+          "rulingReason"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^F\\d+$"
+          },
+          "source": {
+            "enum": [
+              "board",
+              "reviewer"
+            ]
+          },
+          "lens": {
+            "enum": [
+              "approach",
+              "structure",
+              "coverage"
+            ]
+          },
+          "dimension": {
+            "enum": [
+              "approach",
+              "assumptions",
+              "decomposition",
+              "specialty",
+              "ownership",
+              "parallelism",
+              "scope",
+              "verification",
+              "risk",
+              "other"
+            ]
+          },
+          "severity": {
+            "enum": [
+              "blocker",
+              "major",
+              "minor"
+            ]
+          },
+          "originalSeverity": {
+            "enum": [
+              "blocker",
+              "major",
+              "minor"
+            ]
+          },
+          "target": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "claim": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "evidence": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "recommendation": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "ruling": {
+            "enum": [
+              "upheld",
+              "dismissed"
+            ]
+          },
+          "rulingReason": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "dismissed": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "claim",
+          "rulingReason"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "claim": {
+            "type": "string"
+          },
+          "rulingReason": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "requiredChanges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "from",
+          "target",
+          "change",
+          "severity"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^RC\\d+$"
+          },
+          "from": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          },
+          "change": {
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "blocker",
+              "major",
+              "minor"
+            ]
+          }
+        }
+      }
+    },
+    "suggestions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "from",
+          "target",
+          "change"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          },
+          "change": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "approval": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "approvedAt",
+            "approvalQuote",
+            "mode",
+            "round",
+            "planHash",
+            "overrodeVerdict",
+            "overriddenChanges"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "approvedAt": {
+              "type": "string"
+            },
+            "approvalQuote": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "mode": {
+              "enum": [
+                "human",
+                "auto"
+              ]
+            },
+            "round": {
+              "type": "integer"
+            },
+            "planHash": {
+              "type": "string"
+            },
+            "overrodeVerdict": {
+              "type": "boolean"
+            },
+            "overriddenChanges": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "abandoned": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "at",
+            "reason"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "at": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "history": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "round",
+          "planHash",
+          "verdict",
+          "requiredChanges",
+          "reviewerInput"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "round": {
+            "type": "integer"
+          },
+          "planHash": {
+            "type": "string"
+          },
+          "verdict": {
+            "enum": [
+              "block",
+              "revise",
+              "accept-recommended"
+            ]
+          },
+          "requiredChanges": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "reviewerInput": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "text",
+                "dimension",
+                "appliedAs"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "dimension": {
+                  "enum": [
+                    "approach",
+                    "assumptions",
+                    "decomposition",
+                    "specialty",
+                    "ownership",
+                    "parallelism",
+                    "scope",
+                    "verification",
+                    "manual-input"
+                  ]
+                },
+                "appliedAs": {
+                  "type": "string",
+                  "pattern": "^F\\d+$"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

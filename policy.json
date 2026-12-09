@@ -1,0 +1,49 @@
+{
+  "version": "1.0.0",
+  "repoSearch": {
+    "roots": [
+      "~/Source"
+    ],
+    "maxDepth": 2
+  },
+  "limits": {
+    "suggestSplitWorkstreams": 8,
+    "maxFinalizeAttempts": 3,
+    "maxFindings": 40
+  },
+  "highChurn": [
+    "**/package-lock.json",
+    "**/pnpm-lock.yaml",
+    "**/yarn.lock",
+    "**/bun.lock",
+    "**/poetry.lock",
+    "**/uv.lock",
+    "**/Cargo.lock",
+    "**/go.sum",
+    "**/Gemfile.lock",
+    "**/index.ts",
+    "**/index.tsx",
+    "**/index.js",
+    "**/index.mjs",
+    "**/routes.*",
+    "**/router.*",
+    "**/*.module.ts",
+    "**/container.*",
+    "**/migrations/index.*",
+    "**/schema.prisma"
+  ],
+  "verdict": {
+    "openQuestionsForceRevise": true
+  },
+  "approval": {
+    "allowAuto": false
+  },
+  "board": {
+    "reviewers": [
+      "reviewer-approach",
+      "reviewer-structure",
+      "reviewer-coverage"
+    ],
+    "challenger": "review-challenger"
+  }
+}

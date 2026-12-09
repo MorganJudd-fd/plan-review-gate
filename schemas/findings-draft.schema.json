@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Plan Review Findings",
+  "description": "The only file the LLM authors (besides a hand-supplied <KEY>.input.json). Board findings with challenger rulings, plus human reviewer input captured verbatim. scripts/gate.py finalize validates it and computes the verdict.",
+  "type": "object",
+  "required": ["ticketKey", "planHash", "round", "findings", "reviewerInput"],
+  "additionalProperties": false,
+  "properties": {
+    "ticketKey": { "type": "string", "pattern": "^[A-Z][A-Z0-9]+-\\d+$" },
+    "planHash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "round": { "type": "integer" },
+    "boardMode": { "enum": ["parallel", "sequential"] },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "lens", "dimension", "severity", "target", "claim", "evidence", "recommendation"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^F\\d+$" },
+          "source": { "enum": ["board", "reviewer"] },
+          "lens": { "enum": ["approach", "structure", "coverage"] },
+          "dimension": {
+            "enum": ["approach", "assumptions", "decomposition", "specialty", "ownership", "parallelism",
+                     "scope", "verification", "risk", "other"]
+          },
+          "severity": { "enum": ["blocker", "major", "minor"] },
+          "originalSeverity": { "enum": ["blocker", "major", "minor"] },
+          "target": { "type": "string", "pattern": "\\S" },
+          "claim": { "type": "string", "pattern": "\\S" },
+          "evidence": { "type": "string", "pattern": "\\S" },
+          "recommendation": { "type": "string", "pattern": "\\S" },
+          "ruling": { "enum": ["upheld", "dismissed"] },
+          "rulingReason": { "type": "string" }
+        }
+      }
+    },
+    "reviewerInput": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["text", "dimension", "appliedAs"],
+        "additionalProperties": false,
+        "properties": {
+          "text": { "type": "string", "pattern": "\\S" },
+          "dimension": {
+            "enum": ["approach", "assumptions", "decomposition", "specialty", "ownership", "parallelism",
+                     "scope", "verification", "manual-input"]
+          },
+          "appliedAs": { "type": "string", "pattern": "^F\\d+$" }
+        }
+      }
+    }
+  }
+}
