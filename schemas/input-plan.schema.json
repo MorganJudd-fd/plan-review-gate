@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Plan Review Input",
+  "description": "Minimal plan shape the gate accepts from any source. implementation-planner-agent's <KEY>.plan.json validates as-is; extra fields are ignored.",
+  "type": "object",
+  "required": ["ticket", "summary", "workstreams"],
+  "properties": {
+    "ticket": {
+      "type": "object",
+      "required": ["key", "summary"],
+      "properties": {
+        "key": { "type": "string", "pattern": "^[A-Z][A-Z0-9]+-\\d+$" },
+        "summary": { "type": "string" },
+        "url": { "type": ["string", "null"] }
+      }
+    },
+    "summary": { "type": "string", "pattern": "\\S" },
+    "revision": { "type": "integer" },
+    "repository": {
+      "type": "object",
+      "properties": {
+        "toplevel": { "type": "string" },
+        "gitHead": { "type": ["string", "null"] }
+      }
+    },
+    "workstreams": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "filesOwned", "acceptanceCriteria", "dependsOn", "verification"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]*$" },
+          "title": { "type": "string" },
+          "objective": { "type": "string" },
+          "specialty": { "type": "string" },
+          "filesOwned": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["path", "action"],
+              "properties": {
+                "path": { "type": "string" },
+                "action": { "enum": ["create", "modify", "delete"] }
+              }
+            }
+          },
+          "filesRead": { "type": "array", "items": { "type": "string" } },
+          "steps": { "type": "array", "items": { "type": "string" } },
+          "acceptanceCriteria": { "type": "array", "items": { "type": "string" } },
+          "dependsOn": { "type": "array", "items": { "type": "string" } },
+          "verification": { "type": "array", "items": { "type": "string" } },
+          "manualVerification": { "type": "string" },
+          "risk": {
+            "type": "object",
+            "required": ["level"],
+            "properties": { "level": { "enum": ["low", "medium", "high"] }, "reason": { "type": "string" } }
+          },
+          "securitySensitive": { "type": "boolean" },
+          "wave": { "type": "integer" }
+        }
+      }
+    },
+    "waves": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["wave", "workstreams"],
+        "properties": {
+          "wave": { "type": "integer" },
+          "parallel": { "type": "boolean" },
+          "workstreams": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["decision"],
+        "properties": {
+          "ambiguityId": { "type": "string" },
+          "ambiguity": { "type": "string" },
+          "decision": { "type": "string" }
+        }
+      }
+    },
+    "openQuestions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["question"],
+        "properties": {
+          "ambiguityId": { "type": "string" },
+          "question": { "type": "string" },
+          "whyItMatters": { "type": "string" }
+        }
+      }
+    },
+    "uncoveredAcceptanceCriteria": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "reason"],
+        "properties": { "id": { "type": "string" }, "reason": { "type": "string" } }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "properties": {
+        "fullSuite": { "type": "array", "items": { "type": "string" } },
+        "manualChecks": { "type": "array", "items": { "type": "string" } },
+        "rollback": { "type": "string" },
+        "acCoverage": { "type": "object", "additionalProperties": { "type": "array", "items": { "type": "string" } } }
+      }
+    },
+    "reviewFlags": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["target", "reason"],
+        "properties": { "target": { "type": "string" }, "reason": { "type": "string" }, "source": { "type": "string" } }
+      }
+    },
+    "codebaseFindings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": { "finding": { "type": "string" }, "evidence": { "type": "string" } }
+      }
+    },
+    "reviewResponses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["changeId", "action"],
+        "properties": {
+          "changeId": { "type": "string" },
+          "action": { "enum": ["applied", "declined", "question"] },
+          "note": { "type": "string" }
+        }
+      }
+    }
+  }
+}
